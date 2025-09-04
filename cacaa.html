@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Formulir Pemesanan Produk</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#fef9f5; margin:0; padding:0; display:flex; justify-content:center; align-items:flex-start; min-height:100vh; }
+    .container { margin-top:30px; background:#fff; padding:20px 30px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.1); width:90%; max-width:550px; }
+    h1 { text-align:center; font-size:24px; margin-bottom:20px; color:#444; }
+    label { display:block; margin:10px 0 5px; font-weight:bold; }
+    input, select, textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:14px; }
+    .error { color:red; font-size:12px; margin-top:2px; min-height:16px; }
+    button { margin-top:15px; padding:10px; width:100%; border:none; background:#ff6600; color:white; font-size:16px; border-radius:6px; cursor:pointer; }
+    button:hover { background:#cc5200; }
+    #hasil { display:none; margin-top:20px; padding:15px; border-radius:8px; background:#fff3e6; border:1px solid #ffc299; animation:fadeIn .3s ease-in-out; }
+    @keyframes fadeIn { from{opacity:0; transform:translateY(-8px);} to{opacity:1; transform:translateY(0);} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>FORMULIR PEMESANAN PRODUK</h1>
+
+    <form id="formPesanan" novalidate>
+      <label for="nama">Nama Lengkap:</label>
+      <input type="text" id="nama" name="nama" required>
+      <div id="error-nama" class="error"></div>
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" required>
+      <div id="error-email" class="error"></div>
+
+      <label for="hp">Nomor HP:</label>
+      <input type="tel" id="hp" name="hp" placeholder="08xxxxxxxx" required>
+      <div id="error-hp" class="error"></div>
+
+      <label for="produk">Pilih Produk:</label>
+      <select id="produk" name="produk" required>
+        <option value="">-- Pilih Produk --</option>
+        <option value="Laptop">Laptop</option>
+        <option value="Smartphone">Smartphone</option>
+        <option value="Headset">Headset</option>
+        <option value="Printer">Printer</option>
+        <option value="Kamera">Kamera</option>
+      </select>
+      <div id="error-produk" class="error"></div>
+
+      <label for="alamat">Alamat Pengiriman:</label>
+      <textarea id="alamat" name="alamat" rows="3" required></textarea>
+      <div id="error-alamat" class="error"></div>
+
+      <button type="submit">Kirim Pesanan</button>
+    </form>
+
+    <div id="hasil"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("formPesanan");
+    const hasil = document.getElementById("hasil");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const hp = document.getElementById("hp").value.trim();
+      const produk = document.getElementById("produk").value;
+      const alamat = document.getElementById("alamat").value.trim();
+
+      document.querySelectorAll(".error").forEach(el => el.textContent = "");
+      let valid = true;
+
+      if (nama.length < 3) {
+        document.getElementById("error-nama").textContent = "Nama minimal 3 huruf.";
+        valid = false;
+      }
+
+      const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+      if (!emailPattern.test(email)) {
+        document.getElementById("error-email").textContent = "Email tidak valid.";
+        valid = false;
+      }
+
+      if (!/^08\\d{8,}$/.test(hp)) {
+        document.getElementById("error-hp").textContent = "Nomor HP harus dimulai dengan 08 dan minimal 10 digit.";
+        valid = false;
+      }
+
+      if (produk === "") {
+        document.getElementById("error-produk").textContent = "Silakan pilih produk.";
+        valid = false;
+      }
+
+      if (alamat.length < 5) {
+        document.getElementById("error-alamat").textContent = "Alamat minimal 5 karakter.";
+        valid = false;
+      }
+
+      if (valid) {
+        hasil.style.display = "block";
+        hasil.innerHTML = `
+          <h3 style="color:green;">Pesanan Berhasil!</h3>
+          <p><b>Nama:</b> ${escapeHtml(nama)}</p>
+          <p><b>Email:</b> ${escapeHtml(email)}</p>
+          <p><b>Nomor HP:</b> ${escapeHtml(hp)}</p>
+          <p><b>Produk:</b> ${escapeHtml(produk)}</p>
+          <p><b>Alamat:</b> ${escapeHtml(alamat)}</p>
+        `;
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>
